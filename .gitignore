@@ -56,8 +56,10 @@ data/jobs.sqlite3
 *.sqlite3-journal
 *.sqlite3-wal
 
-# Graduation-project paperwork (rules, reports, papers) is kept locally only
-畢業專題/
+# School rules and third-party papers stay local; our report draft is tracked
+畢業專題/學校規定/
+畢業專題/參考論文/
+!畢業專題/報告書草稿/figures/*.png
 *.pdf
 # Local recognition model downloads and desktop runtime
 data/models/
@@ -71,3 +73,6 @@ experiments_v2/results/cache/
 experiments_v2/results/logs/
 experiments_v2/results/*.rar
 experiments_v2/results_smoke/
+
+# Experiment result figures and run logs are tracked
+!experiments_v2/results/E*/*.png
