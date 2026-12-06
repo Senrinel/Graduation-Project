@@ -10,8 +10,7 @@
 
 看韓語影片學單字，通常要暫停、抄字幕、再查字典。這個系統把這三步自動化。
 
-- 專題報告：[presentation/專題報告.pptx](presentation/專題報告.pptx)
-- 參考文獻：[presentation/參考論文綜述.md](presentation/參考論文綜述.md)
+- 實驗結果：[experiments_v2/results/SUMMARY.md](experiments_v2/results/SUMMARY.md)
 - 前後端介面規格：[FRONTEND_BACKEND_DATASHEET.md](FRONTEND_BACKEND_DATASHEET.md)
 
 ## 系統架構
@@ -87,7 +86,7 @@ flowchart LR
 需要：
 
 - Python 3.10 以上
-- Java JDK 11 以上，建議 17（KoNLPy 需要）
+- Java JDK 11 以上（KoNLPy 需要）
 - Git
 
 ```powershell
@@ -219,7 +218,7 @@ flowchart LR
 | 難 | 60.2% | 58.0% | 0.95 |
 | 全部 | 71.4% | 67.8% | 0.89 |
 
-全部難度的處理時間都在片長以內（RTX 4060）。
+在測試硬體（RTX 4060）上，9 支影片使用 Channel 1 的處理時間都在片長以內；未測試 CPU 或其他硬體。
 
 ## 適用範圍與使用建議
 
@@ -245,7 +244,6 @@ frontend/         網頁介面
 scripts/          字典索引、環境檢查、各階段執行腳本
 tests/            自動測試，約 200 項
 experiments_v2/   E1–E5 實驗腳本、測試集清單與結果
-presentation/     專題報告、文獻綜述
 韩中字典xml/       國立國語院字典原始檔
 ```
 

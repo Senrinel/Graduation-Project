@@ -202,19 +202,19 @@ sequenceDiagram
   | 欄位名稱 | 型別 | 必填 | 預設值 | 說明與範圍 |
   | :--- | :--- | :---: | :---: | :--- |
   | `file` | `File` | **是** | - | 影片二進位檔。支援副檔名：`.mp4`, `.mkv`, `.avi`, `.mov` |
-  | `sample_rate_fps` | `float` | 否 | `1.0` | 影格取樣率 (FPS)，建議 `0.5` ~ `2.0` |
-  | `denoise` | `boolean` | 否 | `true` | 是否啟用影像雙邊濾波去噪前處理 |
+  | `sample_rate_fps` | `float` | 否 | `3.0` | 影格取樣率 (FPS)；預設值來自 E2 實驗 |
+  | `denoise` | `boolean` | 否 | `false` | 是否在 CLAHE 後加去雜訊；E1 實驗顯示耗時增加且 CER 沒有改善 |
   | `include_channel1` | `boolean` | 否 | `true` | 是否執行 Channel 1 本地形態素通道 |
   | `channel1_engines` | `string` | 否 | `null` | 逗號分隔引擎，例如 `"okt,komoran,mecab"`；留空表示執行全部 4 種 |
-  | `include_channel2` | `boolean` | 否 | `true` | 是否執行 Channel 2 LLM 結構化通道（耗時較長） |
-  | `include_channel3` | `boolean` | 否 | `true` | 是否執行 Channel 3 混合雙通道（推薦必開） |
+  | `include_channel2` | `boolean` | 否 | `false` | 是否執行 Channel 2 LLM 結構化通道（耗時較長） |
+  | `include_channel3` | `boolean` | 否 | `false` | 是否執行 Channel 3 混合雙通道（Mecab＋LLM，耗時約為 Komoran 的 40 倍） |
   | `max_frames` | `integer` | 否 | `null` | 測試專用：限制最大分析影格數（加快測試驗證速度） |
   | `model` | `string` | 否 | `null` | 指定 Ollama 模型名稱，例如 `"qwen2.5:1.5b"` 或 `"qwen2.5:7b"` |
   | `base_url` | `string` | 否 | `null` | 指定 Ollama API 端點，預設 `"http://127.0.0.1:11434"` |
-  | `min_confidence` | `float` | 否 | `null` | OCR 最低信心門檻（0.0 ~ 1.0），預設 `0.45` |
-  | `dedup_max_gap_sec` | `float` | 否 | `null` | 時序去重容許最大間隔秒數，預設 `2.0` |
+  | `min_confidence` | `float` | 否 | `null` | OCR 最低信心門檻（0.0 ~ 1.0），預設 `0.4` |
+  | `dedup_max_gap_sec` | `float` | 否 | `null` | 時序去重容許最大間隔秒數，預設 `1.0`（E3 實驗） |
   | `clahe_clip_limit` | `float` | 否 | `null` | CLAHE 對比度強化強度，預設 `2.0` |
-  | `denoise_strength` | `integer` | 否 | `null` | 去雜訊濾波強度，預設 `10` |
+  | `denoise_strength` | `integer` | 否 | `null` | 去雜訊濾波強度，預設 `7` |
 
 - **成功回應 (200 OK)**:
   ```json
@@ -567,10 +567,10 @@ export type ValidChannel =
 
 | 後端 Channel 代碼 | 建議前端顯示標籤 | 核心技術特點 | 速度與準確率特性 |
 | :--- | :--- | :--- | :--- |
-| **`channel3`** *(推薦預設)* | **Channel 3（混合雙通道 · 推薦）** | 本地 Mecab 辭典對齊 + Qwen2.5 兜底增強 | ⚡ 速度快（約 4s）、🎯 準確率高達 94.2% |
-| **`channel2`** | **Channel 2（本地 LLM 結構化語意）** | 完全仰賴 Ollama Qwen2.5 一步式解析 | 🐢 耗時長（單部影片約 10~30 分鐘）、語意自然 |
-| **`channel1_mecab`** | **Channel 1（Mecab-ko 快速斷詞）** | 權威 C++ 形態素剖析 + 國語院 XML 辭典庫 | ⚡ 極速（約 1.2s）、標準詞性 NNG/VV 標籤 |
-| **`channel1_komoran`**| **Channel 1（Komoran 斷詞）** | Java 實作，針對空格錯誤容忍度佳 | 穩定、適合複合詞分析 |
+| **`channel3`** | **Channel 3（混合雙通道）** | 本地 Mecab 辭典對齊 + Qwen2.5 兜底增強 | E4：F1 與 Komoran 相當，耗時約 40 倍 |
+| **`channel2`** | **Channel 2（本地 LLM 結構化語意）** | 完全仰賴 Ollama Qwen2.5 一步式解析 | E4：F1 最低（48.4%），耗時最長 |
+| **`channel1_mecab`** | **Channel 1（Mecab-ko 斷詞）** | C++ 形態素剖析 + 國語院 XML 辭典庫 | E4：F1 與 Komoran 差距不顯著；學習模式預設使用 |
+| **`channel1_komoran`** *(預設)* | **Channel 1（Komoran 斷詞）** | Java 實作，針對空格錯誤容忍度佳 | E4：F1 最高（67.9%），約 0.5 秒 |
 | **`channel1_okt`**    | **Channel 1（Okt 簡化斷詞）** | Twitter 開源，社群韓文/口語表現佳 | 詞性標籤較簡化（名詞/形容詞） |
 | **`channel1_kkma`**   | **Channel 1（Kkma 深度斷詞）** | 首爾大學開發，深度語法分析 | 規則嚴謹，分析速度相對較慢 |
 
@@ -613,8 +613,8 @@ export type ValidChannel =
     "status": "done",
     "current_stage": "finished",
     "stages": [
-      { "stage": "影片採樣 (1.0 FPS)", "ok": 1, "elapsed_sec": 1.42 },
-      { "stage": "CLAHE 對比強化與去噪", "ok": 1, "elapsed_sec": 0.85 },
+      { "stage": "影片採樣 (3.0 FPS)", "ok": 1, "elapsed_sec": 1.42 },
+      { "stage": "灰階 + CLAHE 對比強化", "ok": 1, "elapsed_sec": 0.85 },
       { "stage": "EasyOCR 字幕文字偵測", "ok": 1, "elapsed_sec": 4.12 },
       { "stage": "時序滑動窗口去重", "ok": 1, "elapsed_sec": 0.28 },
       { "stage": "Channel 3 形態素與語意對齊", "ok": 1, "elapsed_sec": 3.45 }

@@ -56,8 +56,8 @@ data/jobs.sqlite3
 *.sqlite3-journal
 *.sqlite3-wal
 
-# Large PDF Papers & Reference Documents
-參考論文/
+# Graduation-project paperwork (rules, reports, papers) is kept locally only
+畢業專題/
 *.pdf
 # Local recognition model downloads and desktop runtime
 data/models/
