@@ -1,28 +1,8 @@
 """
-韓中字典查詢模組 (Phase 5 Channel 1 / 3 共用)
-==============================================
-讀取 `scripts/build_dictionary_index.py` 建立好的 SQLite 索引，依「韓文
-寫法」查詢所有同形詞／多義詞候選。一個詞義（Sense）對應一筆
-`DictionaryCandidate`，供 Channel 1／3 組成結構化輸出（`ExportRecord`）。
+韓中字典查詢：讀取 scripts/build_dictionary_index.py 建立的 SQLite 索引。
 
-決策紀錄（見 PHASE5_MULTI_CHANNEL_PLAN.md 第 1、13.1 節）：
-- 同形詞／多義詞全部列出，不篩選單一「最佳」候選。
-- 查無中文對應詞彙時，`translation` 回傳空字串（原始資料中以固定字串
-  "(无对应词汇)" 表示，已於索引建立階段正規化為空字串，本模組不需要
-  再處理該特殊字串）。
-- 例句沒有中文對照，一律回傳韓文原句；同一詞義可能有多筆例句，依
-  `config.settings.DICTIONARY_CONFIG["example_type_priority"]` 的順序
-  （預設：完整句子「문장」> 詞組「구」> 對話「대화」）挑選一句代表性
-  例句；這是工程上的合理預設，非使用者明確規定，若需要改變優先序或
-  改成回傳全部例句，只需調整設定或本模組即可。
-
-用法：
-    from src.nlp.dictionary import DictionaryIndex
-
-    with DictionaryIndex() as dictionary:
-        candidates = dictionary.lookup("가")
-        for c in candidates:
-            print(c.part_of_speech, c.definition, c.translation)
+同一寫法的所有同形詞與詞義全部列出，每個詞義一筆 DictionaryCandidate。
+查無中文對應時 translation 為空字串；例句依 DICTIONARY_CONFIG["example_type_priority"] 取一句。
 """
 
 from __future__ import annotations
@@ -36,21 +16,14 @@ from src.schemas import DictionaryCandidate
 
 
 class DictionaryIndex:
-    """
-    包住 SQLite 連線的字典查詢器。
-
-    建議整個 channel 執行期間重複使用同一個實例（例如用 `with` 包住整段
-    處理流程），避免每次查詞都重新開檔案；`close()` 或離開 `with` 區塊時
-    才關閉連線。
-    """
+    """字典查詢器。整段處理流程共用一個實例，用 with 包住，結束時關閉連線。"""
 
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = Path(db_path or DICTIONARY_CONFIG["index_db_path"])
         if not self.db_path.exists():
             raise FileNotFoundError(
                 f"字典索引不存在：{self.db_path}\n"
-                "請先執行 `python scripts/build_dictionary_index.py` 建立索引"
-                "（一次性建置，見 PHASE5_MULTI_CHANNEL_PLAN.md 第 1 節）。"
+                "請先執行 python scripts/build_dictionary_index.py 建立索引。"
             )
         self._conn = sqlite3.connect(str(self.db_path))
         self._conn.row_factory = sqlite3.Row
@@ -67,16 +40,7 @@ class DictionaryIndex:
         self.close()
 
     def lookup(self, written_form: str) -> List[DictionaryCandidate]:
-        """
-        依韓文寫法查詢所有同形詞／多義詞候選。
-
-        Args:
-            written_form: 欲查詢的韓文寫法（例如斷詞後的詞彙原形）。
-
-        Returns:
-            候選詞義列表；查無此寫法時回傳空 list（呼叫端可依此判斷
-            字典未命中，Channel 3 會依此觸發 LLM fallback）。
-        """
+        """依寫法查詢所有詞義候選；查無時回傳空列表。"""
         entry_rows = self._conn.execute(
             """
             SELECT entry_pk, homonym_number, part_of_speech

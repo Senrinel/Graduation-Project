@@ -1,31 +1,8 @@
 """
-Phase 7：「一鍵確認環境是否齊全」檢查模組
-================================================
-使用者決策紀錄（2026-07-26，見 PROJECT_NOTES.md 第 16 節）：這是「測試期間
-方便操作」的功能區域，正式成品完成後使用者會要求移除，因此本模組刻意
-獨立成單一檔案，之後要整個刪除也很單純（只需拿掉 `main.py` 裡對應的一個
-路由 + 這個檔案本身）。
+網頁「環境檢查」按鈕：GPU/CUDA、Ollama、斷詞引擎（Okt、Komoran、Kkma、Mecab-ko）、字典索引、
+Python、Java 與主要套件。每項各自 try/except，一項失敗不影響其他項。
 
-使用者確認要檢查的項目：
-  1) GPU / CUDA（torch.cuda 是否可用）——OCR 強制要求，最關鍵的一項。
-  2) Ollama 服務是否可連線——Channel 2/3 需要。
-  3) KoNLPy 4 引擎（Okt/Komoran/Kkma）+ Mecab-ko——Channel 1 四個子通道
-     所需（Hannanum 已於 Phase 5 正式排除，不列入檢查，見 PROJECT_NOTES.md
-     13.6 節）。
-  4) 字典索引檔是否存在且可查詢。
-  5) 「包含 Python、Java 以及其他開發所需環境」——另外檢查 Python 版本、
-     Java（`java -version`，KoNLPy 的 Okt/Komoran/Kkma 底層透過 JPype
-     呼叫 JVM 所需）、以及本專案關鍵 Python 套件是否皆可正確匯入。
-
-每一項檢查刻意都包成獨立函式、彼此不共用例外處理，任何一項檢查本身
-如果丟例外，也只會讓「這一項」回報失敗，不會讓整個環境檢查端點掛掉
-（每項檢查各自 try/except，並記錄失敗原因方便除錯）。
-
-**重要**：這裡直接重用 `scripts/check_konlpy_engines.py` 既有的
-`check_java_engines()` / `check_mecab()`（Phase 5 環境建制時就已寫好、
-沙盒與使用者本機都驗證過），避免重複實作同一件事。這兩個函式會真的
-初始化每個引擎（各約數百毫秒到數秒），所以本端點屬於「使用者主動按下
-才執行」的一次性檢查，不建議前端自動輪詢。
+斷詞引擎檢查沿用 scripts/check_konlpy_engines.py，會實際初始化引擎（數秒），只在使用者按下時執行。
 """
 
 from __future__ import annotations
@@ -35,7 +12,6 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
 
 
 def _item(name: str, ok: bool, detail: str = "") -> dict:
@@ -82,11 +58,7 @@ def check_java() -> dict:
 
 
 def check_konlpy_engines() -> list[dict]:
-    """
-    Channel 1 四個子通道所需的斷詞引擎：Okt / Komoran / Kkma（純 Java，透過
-    KoNLPy）+ Mecab-ko（獨立套件）。直接重用 scripts/check_konlpy_engines.py
-    既有的檢查函式，避免重複實作。Hannanum 已排除，不檢查。
-    """
+    """Okt、Komoran、Kkma（KoNLPy）與 Mecab-ko。"""
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
     from scripts.check_konlpy_engines import check_java_engines, check_mecab
 
@@ -154,7 +126,7 @@ _REQUIRED_PACKAGES = [
     ("cv2", "影片讀取／前處理（opencv-python）"),
     ("easyocr", "Step 4 OCR"),
     ("requests", "Channel 2/3 呼叫 Ollama REST API"),
-    ("fastapi", "Phase 6 後端 API"),
+    ("fastapi", "後端 API"),
     ("pydantic", "標準化 schema"),
     ("konlpy", "Channel 1 斷詞（Okt/Komoran/Kkma）"),
     ("mecab", "Channel 1/3 斷詞（python-mecab-ko）"),

@@ -1,0 +1,101 @@
+﻿video,subtitle,word,lemma,pos,dict_hit,translation,斷詞正確(Y/N),原形正確(Y/N),釋義符合句意(Y/N)
+AgYHdbyCQ0E,문,문,문,NNG,True,文,N,N,N
+-11--LSPNB0,김치찌개도 매위요,매,매,NNG,True,棒，鞭子，棍，枝条,N,N,N
+ZoiIMLbE_3Y,그냥 집에서 근처에서 여기에,그냥,그냥,MAG,True,就那样,Y,Y,Y
+sUJrHQV3IhE,기억은 잊혀질 때가 돼서야,기억,기억,NNG,True,记着，记住,Y,Y,Y
+ztRwpgJy-WQ,유나는 간식을 먹어요 그리고 제로에계도 간식을 먹여요,제로,제로,NNG,True,零,Y,Y,N
+BSm9JMEp8E8,새로운 가수가 나용다고 생각할 수도,나용,나용,NNG,False,,N,N,N
+AgYHdbyCQ0E,이 돌대가리 빠가사리이,사리,사리,NNG,True,捆，团儿,N,N,N
+yng3y_p5_Do,천재성들 보이논 현상,논,논,NNG,True,水田，稻田,N,N,N
+sUJrHQV3IhE,그리고 그 외로움올,그리,그리다,VV,True,想念，思念，怀念,N,N,N
+ZoiIMLbE_3Y,아까는 말 시켜더니 막 애들이 막,아까,아까,NNG,True,刚才，方才，刚刚,Y,Y,Y
+sUJrHQV3IhE,년 계속 마지막을 준비 해빛나 화,준비,준비,NNG,True,准备,Y,Y,Y
+ZoiIMLbE_3Y,영지 튀논 중,중,중,NNG,True,僧，和尚,N,N,N
+yng3y_p5_Do,부모들은 자기점검올 하게 되거든,부모,부모,NNG,True,父母,Y,Y,Y
+ZoiIMLbE_3Y,한 석 이 정도,정도,정도,NNG,True,正道,Y,Y,N
+SRyk6t77Er8,아파트에선,아파트,아파트,NNG,True,公寓,Y,Y,Y
+ZoiIMLbE_3Y,되문기분,기분,기분,NNG,True,心情,Y,Y,Y
+SRyk6t77Er8,막와기지고,오,오다,VV,True,来，来到,Y,Y,Y
+ZoiIMLbE_3Y,재채기 한 번 차이에요 그초 솔직히,솔직히,솔직히,MAG,True,坦率地，老实地,Y,Y,Y
+ztRwpgJy-WQ,네 유나는 벤치에 앉아요 그리고 제로름 옆에 앉혀요,앉히,앉히다,VV,True,使坐下,Y,Y,Y
+AgYHdbyCQ0E,마저 틀어주세요,튿,튿다,VV,False,,N,N,N
+sUJrHQV3IhE,한 달도 가지 않고,가,가다,VV,True,去,Y,Y,Y
+yng3y_p5_Do,엄마가 자기름 잡아먹으려고 하는 공포 때문에 이러는 거다,이러,이러다,VV,True,这么着,Y,Y,Y
+AgYHdbyCQ0E,여기 말미잘 집에만 잇에,집,집,NNG,True,房子，窝，巢,Y,Y,Y
+yng3y_p5_Do,가장영향력있눈정신과의사가돼,정신과,정신과,NNG,True,精神科,Y,Y,Y
+SRyk6t77Er8,반려동물올,동물,동물,NNG,True,动物,Y,Y,Y
+ZoiIMLbE_3Y,게임 시 본인 아이디로 로그인,인,인,NNG,True,瘾,N,N,N
+-11--LSPNB0,네 저논,논,논,NNG,True,水田，稻田,N,N,N
+o6AP3nVNj_8,집에 운지도 있어요,집,집,NNG,True,房子，窝，巢,Y,Y,Y
+ZoiIMLbE_3Y,와,오,오다,VA,True,来，来到,N,N,N
+BSm9JMEp8E8,연말에 이렇게 시상식 같은,이렇,이렇다,VA,True,这样,Y,Y,Y
+AgYHdbyCQ0E,벌떡 일어니는 남주 김단,일어,일어다,VV,True,日语,N,N,N
+sUJrHQV3IhE,친구들에게 왕따름 당하거나,따름,따름,NNG,True,只是，只不过,N,N,N
+BSm9JMEp8E8,막 사극 드라마 같은 데서 바로 채 갈 거 같아요,채,채,MAG,True,鞭子，拍子，球拍,N,N,N
+BSm9JMEp8E8,새로운 가수가 나용다고 생각할 수도 있을 것 같아요,같,같다,VA,True,相同，一样，一致,Y,Y,Y
+BSm9JMEp8E8,엄청 좋아할 것 같아요,같,같다,VA,True,相同，一样，一致,Y,Y,Y
+ZoiIMLbE_3Y,이렇게 대 로 게임하고 있논거조 지금,거조,거조,NNG,False,,N,N,N
+yng3y_p5_Do,자폐증아이름가진생물학자들,가지,가지다,VV,True,持，带，戴,Y,Y,Y
+yng3y_p5_Do,그러니까 되게 히스토리도 잇고,되게,되게,MAG,True,很，极了,Y,Y,Y
+AgYHdbyCQ0E,별로 좋은 남자 같지 않은데요,남자,남자,NNG,True,男子，男人,Y,Y,Y
+SRyk6t77Er8,너무 꼬끼오,꼬끼오,꼬끼오,MAG,True,喔喔,Y,Y,Y
+ZoiIMLbE_3Y,팬미팅 뛰야 이거,팬,팬,NNG,True,迷,Y,Y,Y
+ZoiIMLbE_3Y,키보드 마우스 닦기,마우스,마우스,NNG,True,鼠标,Y,Y,Y
+SRyk6t77Er8,너무 꼬끼오 우늬 거예요,꼬끼오,꼬끼오,MAG,True,喔喔,Y,Y,Y
+o6AP3nVNj_8,저논 학교에 안 가요,논,논,NNG,True,水田，稻田,N,N,N
+yng3y_p5_Do,때부터,때,때,NNG,True,时，时候,Y,Y,Y
+SRyk6t77Er8,한 미리는 중닭 정도 뒷엇고,미리,미리,MAG,True,事先，预先，事前，提前,N,N,N
+AgYHdbyCQ0E,딸,딸,딸,NNG,True,女儿,Y,Y,Y
+ZoiIMLbE_3Y,좌석 청소,좌석,좌석,NNG,True,坐席，座位,Y,Y,Y
+yng3y_p5_Do,근데 대중들이 원하는 말을 하니까,대중,대중,NNG,True,估计，掂量,Y,Y,N
+AgYHdbyCQ0E,친구 사이로 지내자고 하는 체울실,하,하다,VV,True,做，干,Y,Y,Y
+ZoiIMLbE_3Y,보르다고요,르,르,NNG,False,,N,N,N
+AgYHdbyCQ0E,저 남자가 악당 같아 보이거든요,악당,악당,NNG,True,暴徒团伙，流氓团伙,Y,Y,Y
+-11--LSPNB0,하지만 따뜻하고 맛있어요,맛있,맛있다,VA,True,好吃，可口，香,Y,Y,Y
+BSm9JMEp8E8,신인가수인데요 저,가수,가수,NNG,True,歌手,Y,Y,Y
+yng3y_p5_Do,왜냐하면 히틀러가 선천적으로 타고나는 겉 탄압행장아,겉,겉,NNG,True,外面，表面，表,N,N,N
+-11--LSPNB0,저,저,저,NNG,True,我,Y,Y,Y
+BSm9JMEp8E8,제가 더 감사하초,감사,감사,NNG,True,感谢,Y,Y,Y
+AgYHdbyCQ0E,눈 반짝,반짝,반짝,MAG,True,一闪，忽闪,Y,Y,Y
+BSm9JMEp8E8,인기,인기,인기,NNG,True,人气,Y,Y,Y
+yng3y_p5_Do,그러니까 그때 당시에는,그때,그때,NNG,True,那时，那时候,Y,Y,Y
+ZoiIMLbE_3Y,테어머니,테,테,NNG,True,箍儿,N,N,N
+SRyk6t77Er8,핑계고,핑계,핑계,NNG,True,借口，说辞,Y,Y,N
+yng3y_p5_Do,얘는 훨 잘해,잘하,잘하다,VV,True,好,Y,Y,Y
+SRyk6t77Er8,죄다 담나늄 에패소트뿐,죄다,죄다,MAG,True,勒紧，拧紧，弄紧，扣紧,Y,Y,N
+ZoiIMLbE_3Y,컴퓨터틀 만질 수 있나요 선배님,만지,만지다,VV,True,触摸，抚摸,Y,Y,Y
+ZoiIMLbE_3Y,지금이요,지금,지금,NNG,True,现在,Y,Y,Y
+AgYHdbyCQ0E,뒷고 디음엔 무슨 일이 일어나조,뒷,뒷,NNG,False,,N,N,N
+o6AP3nVNj_8,집에 아빠가 있어요,집,집,NNG,True,房子，窝，巢,Y,Y,Y
+SRyk6t77Er8,농징에서 같이 옆에,농,농,NNG,True,玩笑,N,N,N
+-11--LSPNB0,이 음식 자주 먹어요,음식,음식,NNG,True,饮食，饭菜,Y,Y,Y
+ZoiIMLbE_3Y,최근에 실버 로 올라습니다,스,스다,VV,False,,N,N,N
+sUJrHQV3IhE,그런 감정에 이입올 해서,하,하다,VV,True,做，干,Y,Y,Y
+sUJrHQV3IhE,그래서 그게,그,그다,VV,True,他,N,N,N
+SRyk6t77Er8,그러니까 내가 어럿올때,그러,그러다,VV,True,那样子,Y,Y,Y
+yng3y_p5_Do,물론 예외도 존재합니다,존재,존재,NNG,True,存在,Y,Y,Y
+-11--LSPNB0,한국 음식 정말 최고예요,음식,음식,NNG,True,饮食，饭菜,Y,Y,Y
+SRyk6t77Er8,개들이량 같이 갈까요,갈,갈다,VV,True,换，更换,Y,N,N
+SRyk6t77Er8,책임감올 갖고 해야죄,갖,갖다,VV,True,持，带，戴,Y,Y,Y
+SRyk6t77Er8,너무 꼬끼오,너무,너무,MAG,True,太,Y,Y,Y
+SRyk6t77Er8,형 근데 개는 좋아해요,개,개,NNG,True,狗，犬,Y,Y,Y
+yng3y_p5_Do,대중이 듣고 싶은 말을 카너 박사가 해버린 거지,대중,대중,NNG,True,估计，掂量,Y,Y,N
+BSm9JMEp8E8,훨씬 전에,훨씬,훨씬,MAG,True,更加，远远地,Y,Y,Y
+ZoiIMLbE_3Y,저희가 유명한 유튜브틀 촬영하고 있어요,유명,유명,NNG,True,有名，知名，著名,Y,Y,Y
+ZoiIMLbE_3Y,되문기분,되,되다,VV,True,成为，变为,N,N,N
+-11--LSPNB0,화장실은 무료로 사용할 수 있나요,무료,무료,NNG,True,免费,Y,Y,Y
+SRyk6t77Er8,아줌어럿올 때예요,때,때,NNG,True,时，时候,Y,Y,Y
+AgYHdbyCQ0E,속이 병 뚫리는 사이다,뚫리,뚫리다,VV,True,钻，打,Y,Y,Y
+ztRwpgJy-WQ,유나는 산책하다가 쉬어요,유나,유나,NNP,False,,Y,Y,N
+o6AP3nVNj_8,다녀올습니다,다녀오,다녀오다,VV,True,去一趟，去了趟,Y,Y,Y
+yng3y_p5_Do,처음 논문에는,논문,논문,NNG,True,论文,Y,Y,Y
+ZoiIMLbE_3Y,야 너네 왜 마우스가 빠르나 내 거보다,널,널다,VV,True,晾，晒,N,N,N
+yng3y_p5_Do,맨,맨,맨,NNG,True,最，头,N,N,N
+sUJrHQV3IhE,이별 얘기보다는 짝사랑,짝사랑,짝사랑,NNG,True,单相思，单恋,Y,Y,Y
+o6AP3nVNj_8,저논 아빠 엄마 운지와 같이 살아요,운,운,NNG,True,运数，宿命，命运,N,N,N
+BSm9JMEp8E8,하명은,하명,하명,NNG,True,下令,N,N,N
+o6AP3nVNj_8,아빠도 집에 와요,집,집,NNG,True,房子，窝，巢,Y,Y,Y
+AgYHdbyCQ0E,디음 장면이 뛰예요,장면,장면,NNG,True,场面,Y,Y,Y
+AgYHdbyCQ0E,물,물,물,NNG,True,水,Y,Y,Y
+o6AP3nVNj_8,집에 운지도 있어요,있,있다,VV,True,待着,Y,Y,N
+ZoiIMLbE_3Y,생,생,생,NNG,True,生，生命,N,N,N

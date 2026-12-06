@@ -1,96 +1,141 @@
 """
-Step 5：時序去重與過濾 (Temporal Deduplication)
-=================================================
-將連續影格中重複出現的相同字幕合併為單一 DedupedSubtitle 紀錄。
+時序去重：把連續影格中重複辨識到的同一句字幕合併成一筆，附起訖時間。
 
-注意事項：
-- 目前採「完全相同字串」比對；OCR 雜訊可能使同一句字幕在不同影格
-  辨識出些微差異文字，未來可改用文字相似度（如 Levenshtein）做模糊比對。
-- 合併門檻（多久算「同一句」）需可設定，避免快速切換的字幕被誤合併。
+每段文字各自維護一個「進行中群組」（以雜湊表保存），同一畫面同時出現多段文字時，
+彼此不會互相打斷。同一段文字與上次出現的時間間隔不超過 max_gap_sec 時延長群組，
+超過則結束舊群組、建立新群組。max_gap_sec 用來容許 OCR 偶爾漏讀一兩張影格。
 
-2026-07-27 修正（見 PROJECT_NOTES.md 第 18 節，使用者本機真實測試發現）：
-------------------------------------------------------------------------
-舊版實作只用單一個 `current_text` 變數追蹤「目前正在進行中的一組」，
-一次只能合併一種文字。但真實影格（例如單字卡影片）常常同時有多個文字
-同時出現在畫面上（例如 학원／대학교／학교／학생 四個字同時在畫面上，
-每一格 OCR 依序輸出這四筆結果），使得同一個字在結果序列中被其他同時
-出現的字「插隊」。舊版只要文字一換就會把目前這組收尾，之後同一個字
-再度出現時，`current_text` 已經是別的字了，於是被誤判成「新的一組」，
-導致同一個字在真實資料中被拆成幾十筆零長度的重複項目（已用真實資料
-`data/output/50f108b80fcd4b3ca8b5467cf12f7760` 驗證，學원 一字在
-15-28 秒內被拆成 43 筆）。
+比對方式：
+- 完全相同字串（fuzzy_threshold = 0）
+- 模糊比對（fuzzy_threshold > 0）：正規化編輯距離相似度不低於門檻即視為同一段文字，
+  用來合併 OCR 對同一句字幕產生的些微差異。群組輸出的文字取出現次數最多的版本。
 
-修正方式（已與使用者確認，分組鍵採「只用文字比對」）：改成同時追蹤
-「多個進行中的群組」，每個群組以文字內容為鍵；只有同一個字之間的時間
-間隔超過 `max_gap_sec` 才收尾、視為不同次出現。`max_gap_sec` 數值本身
-維持 1.5 秒不變（使用者確認，見 PROJECT_NOTES.md 第 18 節）。
+deduplicate_single_register() 是只記錄「目前一句」的逐影格比對法，作為對照組。
 """
 
 from __future__ import annotations
-from typing import Dict, List
 
-from src.schemas import OCRResult, DedupedSubtitle
+from collections import Counter
+from typing import Dict, List, Optional
+
 from config.settings import DEDUP_CONFIG
+from src.schemas import DedupedSubtitle, OCRResult
 
 
-class _OpenGroup:
-    __slots__ = ("text", "start_time", "last_time", "confidences")
+def levenshtein(a: str, b: str) -> int:
+    """兩字串的編輯距離（替換、插入、刪除各計 1）。"""
+    if a == b:
+        return 0
+    if len(a) < len(b):
+        a, b = b, a
+    previous = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        current = [i]
+        for j, cb in enumerate(b, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
+        previous = current
+    return previous[-1]
+
+
+def similarity(a: str, b: str) -> float:
+    """正規化相似度 1 - 編輯距離 / 較長字串長度，範圍 0~1。"""
+    longest = max(len(a), len(b))
+    if longest == 0:
+        return 1.0
+    return 1.0 - levenshtein(a, b) / longest
+
+
+class _Group:
+    __slots__ = ("key", "variants", "start_time", "last_time", "confidences")
 
     def __init__(self, text: str, timestamp_sec: float, confidence: float) -> None:
-        self.text = text
+        self.key = text
+        self.variants: Counter = Counter({text: 1})
         self.start_time = timestamp_sec
         self.last_time = timestamp_sec
         self.confidences: List[float] = [confidence]
 
+    def extend(self, text: str, timestamp_sec: float, confidence: float) -> None:
+        self.variants[text] += 1
+        self.last_time = timestamp_sec
+        self.confidences.append(confidence)
+
     def finalize(self) -> DedupedSubtitle:
         return DedupedSubtitle(
-            text=self.text,
+            text=self.variants.most_common(1)[0][0],
             start_time=self.start_time,
             end_time=self.last_time,
             avg_confidence=sum(self.confidences) / len(self.confidences),
         )
 
 
-def deduplicate(results: List[OCRResult]) -> List[DedupedSubtitle]:
+def deduplicate(
+    results: List[OCRResult],
+    max_gap_sec: Optional[float] = None,
+    fuzzy_threshold: Optional[float] = None,
+) -> List[DedupedSubtitle]:
     """
-    將依時間排序的 OCRResult 序列去重合併。
-
-    同一時間點畫面上可能同時存在多個不同文字（例如單字卡影片一次顯示
-    多個單字），因此改為同時追蹤多個「進行中」群組（分組鍵＝文字內容），
-    而非只追蹤單一個當前群組——見上方模組說明的 2026-07-27 修正紀錄。
-
     Args:
-        results: 依 timestamp_sec 遞增排序的 OCR 結果列表。
+        results: 依 timestamp_sec 遞增排序的 OCR 結果。
+        max_gap_sec: 同一段文字兩次出現的最大間隔；None 時使用設定檔。
+        fuzzy_threshold: 模糊比對門檻；None 時使用設定檔，0 表示只合併完全相同的字串。
 
     Returns:
-        list[DedupedSubtitle]: 合併後的字幕片段列表，依 start_time 排序。
+        依 start_time 排序的字幕片段。
     """
-    if not results:
-        return []
+    gap = DEDUP_CONFIG["max_gap_sec"] if max_gap_sec is None else max_gap_sec
+    threshold = DEDUP_CONFIG.get("fuzzy_threshold", 0.0) if fuzzy_threshold is None else fuzzy_threshold
 
-    gap_tolerance = DEDUP_CONFIG["max_gap_sec"]
-
-    open_groups: Dict[str, _OpenGroup] = {}
+    open_groups: Dict[str, _Group] = {}
     finalized: List[DedupedSubtitle] = []
 
     for r in results:
         text = r.text.strip()
-        group = open_groups.get(text)
-
-        if group is not None and (r.timestamp_sec - group.last_time) <= gap_tolerance:
-            group.last_time = r.timestamp_sec
-            group.confidences.append(r.confidence)
+        if not text:
             continue
+        now = r.timestamp_sec
 
-        # 沒有進行中的同文字群組，或間隔超過門檻——先把舊群組收尾（若存在），
-        # 再以這筆結果開啟一組新的。
+        # 結束已超過時間窗的群組，雜湊表只保留仍可能被延長的群組
+        expired = [key for key, g in open_groups.items() if now - g.last_time > gap]
+        for key in expired:
+            finalized.append(open_groups.pop(key).finalize())
+
+        group = open_groups.get(text)
+        if group is None and threshold > 0:
+            best_score = threshold
+            for candidate in open_groups.values():
+                score = similarity(text, candidate.key)
+                if score >= best_score:
+                    group, best_score = candidate, score
+
         if group is not None:
-            finalized.append(group.finalize())
-        open_groups[text] = _OpenGroup(text, r.timestamp_sec, r.confidence)
+            group.extend(text, now, r.confidence)
+        else:
+            open_groups[text] = _Group(text, now, r.confidence)
 
-    # 收尾所有還在進行中、序列結束時仍未關閉的群組。
-    for group in open_groups.values():
-        finalized.append(group.finalize())
+    finalized.extend(g.finalize() for g in open_groups.values())
+    finalized.sort(key=lambda s: (s.start_time, s.end_time))
+    return finalized
 
-    finalized.sort(key=lambda s: s.start_time)
+
+def deduplicate_single_register(results: List[OCRResult], max_gap_sec: Optional[float] = None) -> List[DedupedSubtitle]:
+    """
+    對照組：只記錄目前這一句，文字改變或間隔超過 max_gap_sec 就結束前一句。
+    同一畫面有多段文字時，群組會被輪流打斷，產生大量 0 秒碎片。
+    """
+    gap = DEDUP_CONFIG["max_gap_sec"] if max_gap_sec is None else max_gap_sec
+    finalized: List[DedupedSubtitle] = []
+    current: Optional[_Group] = None
+    for r in results:
+        text = r.text.strip()
+        if not text:
+            continue
+        if current is not None and current.key == text and r.timestamp_sec - current.last_time <= gap:
+            current.extend(text, r.timestamp_sec, r.confidence)
+            continue
+        if current is not None:
+            finalized.append(current.finalize())
+        current = _Group(text, r.timestamp_sec, r.confidence)
+    if current is not None:
+        finalized.append(current.finalize())
     return finalized

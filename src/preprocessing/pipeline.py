@@ -1,31 +1,12 @@
 """
-Step 3：影像前處理 (Pre-processing)
-====================================
-將原始 Frame 轉換為適合 OCR 的 PreprocessedFrame。
+影像前處理：把原始影格轉成送進 OCR 的影像。
 
-設計決策（2026-07-25，使用者確認，詳見 PROJECT_NOTES.md）：
-
-1. ROI／裁切策略：實際使用情境為各類 YouTube 影片，字幕位置、大小、設計皆
-   不固定，**禁止假設固定裁切座標**。預設行為為「不裁切，直接處理全畫面」；
-   僅在 `config.settings.ROI_OVERRIDES` 中針對特定已知影片手動指定時才裁切
-   （座標為 0~1 相對比例，不受解析度影響）。自動偵測字幕位置留待 Future
-   Roadmap 才實作，本階段不做。
-
-2. 二值化策略：EasyOCR 為深度學習模型，對「過度二值化」影像的辨識效果通常
-   較差，尤其字幕設計（顏色／背景對比）各異時，強制二值化可能洗掉文字或
-   產生雜訊。因此本模組輸出為「灰階 + CLAHE 對比強化」，**不做非黑即白的
-   二值化**，較符合 EasyOCR 特性也較能耐受多樣化的真實素材。
-
-3. 去雜訊 (denoise) 效能與決策方式：實測對全畫面 1920x1080 影像做
-   fastNlMeansDenoising 每影格約 447ms，關閉則約 4ms（差約 100 倍）。
-   使用者決議（2026-07-25）：**專案測試期間兩種都做**，等 Step 4 OCR
-   接上後比對兩者辨識率；若去雜訊對辨識率的提升低於 15%，之後就預設關閉。
-   本函式因此提供 `denoise` 參數可明確覆寫 True/False，供測試期間並行輸出
-   兩種版本比較（見 scripts/run_phase2.py 的 --denoise both 模式）。
-   最終預設值待 Phase 4/5 依實測數據決定，目前 config 中的預設值僅為過渡。
-
-本模組刻意保持「不預設完美條件」：不假設字幕一定存在、不假設固定顏色對比、
-不假設固定解析度或位置。
+可選模式（PREPROCESS_PARAMS["mode"]）：
+- raw：不處理，直接送彩色影像
+- gray：灰階
+- clahe：灰階後以 CLAHE（限制對比自適應直方圖均衡）強化對比
+- clahe_denoise：clahe 後再做非局部平均去雜訊
+- otsu：灰階後以 Otsu 法二值化
 """
 
 from __future__ import annotations
@@ -37,9 +18,11 @@ import cv2
 from config.settings import PREPROCESS_PARAMS
 from src.schemas import Frame, PreprocessedFrame
 
+MODES = ("raw", "gray", "clahe", "clahe_denoise", "otsu")
+
 
 def _resolve_roi_pixels(roi_frac: dict, width: int, height: int) -> tuple[int, int, int, int]:
-    """將 0~1 相對比例 ROI 轉換為像素座標，並限制在畫面範圍內。"""
+    """把 0~1 相對比例的 ROI 轉成像素座標，並限制在畫面內。"""
     x = max(0, min(int(round(roi_frac["x"] * width)), width - 1))
     y = max(0, min(int(round(roi_frac["y"] * height)), height - 1))
     w = max(1, min(int(round(roi_frac["w"] * width)), width - x))
@@ -47,20 +30,49 @@ def _resolve_roi_pixels(roi_frac: dict, width: int, height: int) -> tuple[int, i
     return x, y, w, h
 
 
-def preprocess(frame: Frame, roi: Optional[dict] = None, denoise: Optional[bool] = None) -> PreprocessedFrame:
+def resolve_mode(mode: Optional[str] = None, denoise: Optional[bool] = None) -> str:
+    """決定實際使用的模式。denoise 參數保留給舊呼叫端：True → clahe_denoise，False → clahe。"""
+    if mode is not None:
+        if mode not in MODES:
+            raise ValueError(f"未知的前處理模式：{mode!r}（可用：{', '.join(MODES)}）")
+        return mode
+    if denoise is not None:
+        return "clahe_denoise" if denoise else "clahe"
+    if PREPROCESS_PARAMS.get("denoise"):
+        return "clahe_denoise"
+    return PREPROCESS_PARAMS.get("mode", "clahe")
+
+
+def apply_mode(image, mode: str):
+    """對 BGR 或灰階影像套用指定模式，回傳處理後的影像。"""
+    if mode == "raw":
+        return image
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+    if mode == "gray":
+        return gray
+    if mode == "otsu":
+        _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        return binary
+    tile = PREPROCESS_PARAMS["clahe_tile_grid_size"]
+    clahe = cv2.createCLAHE(clipLimit=PREPROCESS_PARAMS["clahe_clip_limit"], tileGridSize=(tile, tile))
+    enhanced = clahe.apply(gray)
+    if mode == "clahe_denoise":
+        enhanced = cv2.fastNlMeansDenoising(enhanced, h=PREPROCESS_PARAMS["denoise_strength"])
+    return enhanced
+
+
+def preprocess(
+    frame: Frame,
+    roi: Optional[dict] = None,
+    denoise: Optional[bool] = None,
+    mode: Optional[str] = None,
+) -> PreprocessedFrame:
     """
-    對單一 Frame 執行前處理，輸出可直接餵入 OCR 的影像。
-
     Args:
-        frame: 原始採樣影格。
-        roi: 選用的裁切區域，格式為 {"x","y","w","h"}（0~1 相對比例）。
-             預設為 None，代表不裁切、處理全畫面（見模組說明之設計決策）。
-        denoise: 是否執行去雜訊，明確傳入 True/False 會覆寫
-            `config.PREPROCESS_PARAMS["denoise"]`；預設 None 代表沿用設定檔。
-            測試期間可分別傳入 True/False 以比較兩種輸出（見設計決策 3）。
-
-    Returns:
-        PreprocessedFrame: 含前處理後影像（灰階 + 對比強化，未二值化）。
+        frame: 原始影格。
+        roi: 裁切範圍 {"x","y","w","h"}（0~1 相對比例）；None 表示全畫面。
+        denoise: 舊參數，見 resolve_mode。
+        mode: 前處理模式；None 時依 denoise 參數或設定檔決定。
     """
     image = frame.image
     height, width = image.shape[:2]
@@ -73,16 +85,5 @@ def preprocess(frame: Frame, roi: Optional[dict] = None, denoise: Optional[bool]
     if scale != 1.0:
         image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
 
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
-
-    clahe = cv2.createCLAHE(
-        clipLimit=PREPROCESS_PARAMS["clahe_clip_limit"],
-        tileGridSize=(PREPROCESS_PARAMS["clahe_tile_grid_size"], PREPROCESS_PARAMS["clahe_tile_grid_size"]),
-    )
-    enhanced = clahe.apply(gray)
-
-    use_denoise = PREPROCESS_PARAMS["denoise"] if denoise is None else denoise
-    if use_denoise:
-        enhanced = cv2.fastNlMeansDenoising(enhanced, h=PREPROCESS_PARAMS["denoise_strength"])
-
-    return PreprocessedFrame(frame_id=frame.frame_id, timestamp_sec=frame.timestamp_sec, roi_image=enhanced)
+    processed = apply_mode(image, resolve_mode(mode, denoise))
+    return PreprocessedFrame(frame_id=frame.frame_id, timestamp_sec=frame.timestamp_sec, roi_image=processed)

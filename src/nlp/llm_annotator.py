@@ -1,15 +1,8 @@
 """
-LLM 標註/修正邏輯 (Phase 5 Channel 2)
-==========================================
-串接 `src/nlp/llm_client.py`，將 OCR 原文（已經過 `text_cleaner` 清理與
-`deduplicator` 跨影格去重）送給本地 LLM，請它一次完成「錯字修正」＋
-「詞彙拆解」＋「詞性／例句／翻譯標註」，回傳結構化結果。
+Channel 2：請大型語言模型修正 OCR 錯字、斷詞、還原辭典形，並依句意給出中文釋義。
 
-決策紀錄（見 PHASE5_MULTI_CHANNEL_PLAN.md 第 3 節，2026-07-25 確認）：
-- 要求 LLM 回傳 JSON（見 `PROMPT_TEMPLATE`）；本模組負責解析與容錯——
-  LLM 即使被要求「只回傳 JSON」，仍可能習慣性地用 ```json ... ``` 包住
-  回應，或偶爾漏欄位／格式不完全正確，這些情況都不應讓整個 Channel 2
-  流程中斷，而是回傳 None 讓呼叫端記一筆 error_count、跳過該句繼續。
+annotate_batch() 一次送多句字幕，以 JSON Schema 限制輸出格式。某一批失敗（逾時、
+格式錯誤、句數不符）時拆成兩半重試，直到單句；單句仍失敗才記為失敗。
 """
 
 from __future__ import annotations
@@ -18,82 +11,127 @@ import json
 import re
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
-from src.nlp.llm_client import LLMClient
-
-
-PROMPT_TEMPLATE = """你是韓文教學助手。以下是從影片畫面用 OCR 辨識出來的韓文字幕，過程中可能產生辨識錯誤（多餘字元、缺漏字元、誤判成形似的其他字）。
-
-請完成以下工作：
-1. 推測並修正這段文字最可能的原始正確韓文句子（corrected_sentence）。
-2. 將修正後的句子拆解成有意義的詞彙（虛詞／助詞可依你的判斷決定是否列出）。
-3. 針對每個詞彙，提供：詞性（用韓文詞性名稱，例如 명사/동사/형용사/부사）、
-   繁體中文翻譯（若無法確定翻譯可留空字串）、一句韓文例句（可以是你自己造的句子）。
-
-OCR 原始文字：
-{ocr_text}
-
-請「只」回傳以下 JSON 格式的內容，不要加入任何其他說明文字或 markdown 標記：
-{{"corrected_sentence": "修正後的句子", "words": [{{"word": "詞彙", "pos": "詞性", "translation": "中文翻譯", "example": "韓文例句"}}]}}
-"""
+from src.nlp.llm_client import LLMClient, call_llm
 
 
 class LLMWordAnnotation(BaseModel):
-    """LLM 針對單一詞彙回傳的標註結果。"""
     word: str
+    lemma: str = ""
     pos: str = ""
     translation: str = ""
     example: str = ""
 
 
 class LLMAnnotationResult(BaseModel):
-    """LLM 針對一句字幕回傳的完整標註結果。"""
     corrected_sentence: str = ""
     words: List[LLMWordAnnotation] = Field(default_factory=list)
 
+
+BATCH_PROMPT_TEMPLATE = """你是韓文教學助手。下面每一行是用 OCR 從影片畫面讀出的一句韓文字幕，可能有多字、漏字或形近字錯誤。
+
+對每一句：
+1. 修正成最可能的原句（corrected_sentence）。
+2. 列出句中的實詞：名詞、動詞、形容詞、副詞。助詞（은/는/이/가/을/를/에…）、語尾（-요/-다/-었-…）、代名詞不要列。
+3. 每個詞給：句中寫法 word、辭典形 lemma（動詞與形容詞一律以「다」結尾）、詞性 pos、依本句意思的繁體中文釋義 translation。
+
+範例：「저는 어제 친구랑 밥을 먹었어요」
+→ 어제/어제/명사/昨天、친구/친구/명사/朋友、밥/밥/명사/飯、먹었어요/먹다/동사/吃
+
+字幕（id: 文字）：
+{lines}
+
+回傳 JSON，items 依 id 對應每一句，共 {count} 筆。"""
+
+BATCH_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer"},
+                    "corrected_sentence": {"type": "string"},
+                    "words": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "word": {"type": "string"},
+                                "lemma": {"type": "string"},
+                                "pos": {"type": "string", "enum": ["명사", "동사", "형용사", "부사"]},
+                                "translation": {"type": "string"},
+                            },
+                            "required": ["word", "lemma", "pos", "translation"],
+                        },
+                    },
+                },
+                "required": ["id", "corrected_sentence", "words"],
+            },
+        }
+    },
+    "required": ["items"],
+}
 
 _JSON_CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
 
 
 def _extract_json_text(raw_response: str) -> str:
-    """
-    LLM 有時會把 JSON 包在 ```json ... ``` 裡（即使 prompt 已要求不要這樣做），
-    先嘗試抽取 code fence 內容；抽不到就直接使用原始回應本身。
-    """
+    """模型有時仍會用 ```json 包住回應，先取出其中內容。"""
     match = _JSON_CODE_FENCE_RE.search(raw_response)
     return match.group(1) if match else raw_response
 
 
-def annotate_subtitle(client: LLMClient, cleaned_text: str) -> Optional[LLMAnnotationResult]:
-    """
-    呼叫 LLM 對一句已清理過的字幕文字進行修正與標註。
-
-    內建防護機制：
-    1. Token 產出上限 (num_predict=350)：避免小模型生成冗長廢話或迴圈。
-    2. 例外隔離：連線中斷或逾時自動轉為 None 並計入 error_count，不中斷整體管線。
-
-    Args:
-        client: 實作 `LLMClient` 介面的物件（例如 `OllamaClient`）。
-        cleaned_text: 已經過 `clean_ocr_text` 與跨影格去重的字幕文字。
-
-    Returns:
-        解析成功回傳 `LLMAnnotationResult`；LLM 回應不是合法 JSON、
-        欄位不符或呼叫超時時回傳 `None`（呼叫端計入 error_count，跳過該句繼續）。
-    """
-    prompt = PROMPT_TEMPLATE.format(ocr_text=cleaned_text)
+def _parse_batch(raw: str, count: int) -> Optional[List[LLMAnnotationResult]]:
     try:
+        items = json.loads(_extract_json_text(raw))["items"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    by_id = {}
+    for item in items:
         try:
-            raw_response = client.generate(prompt, num_predict=350)
-        except TypeError:
-            raw_response = client.generate(prompt)
-    except Exception as e:
-        print(f"  [警告] LLM 字幕標註超時或連線異常 (字幕='{cleaned_text}'): {e}，自動跳過該句標註...", flush=True)
+            by_id[int(item["id"])] = LLMAnnotationResult(
+                corrected_sentence=item.get("corrected_sentence", ""), words=item.get("words", []))
+        except (KeyError, TypeError, ValueError, ValidationError):
+            continue
+    if set(by_id) != set(range(1, count + 1)):
         return None
+    return [by_id[i] for i in range(1, count + 1)]
 
-    json_text = _extract_json_text(raw_response)
+
+def annotate_batch(
+    client: LLMClient,
+    sentences: List[str],
+    stats: Optional[dict] = None,
+) -> List[Optional[LLMAnnotationResult]]:
+    """
+    批次標註。回傳與 sentences 等長的列表，失敗的句子為 None。
+    stats 若提供，會累加 calls（請求次數）與 failed（最終失敗句數）。
+    """
+    if stats is not None:
+        stats.setdefault("calls", 0)
+        stats.setdefault("failed", 0)
+    if not sentences:
+        return []
+
+    lines = "\n".join(f"{i}: {s}" for i, s in enumerate(sentences, 1))
+    prompt = BATCH_PROMPT_TEMPLATE.format(lines=lines, count=len(sentences))
+    parsed = None
     try:
-        data = json.loads(json_text)
-        return LLMAnnotationResult(**data)
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return None
+        if stats is not None:
+            stats["calls"] += 1
+        raw = call_llm(client, prompt, format=BATCH_SCHEMA, num_predict=400 * len(sentences))
+        parsed = _parse_batch(raw, len(sentences))
+    except Exception as e:
+        print(f"  [Channel 2] 批次 {len(sentences)} 句呼叫失敗：{e}", flush=True)
+
+    if parsed is not None:
+        return parsed
+    if len(sentences) == 1:
+        if stats is not None:
+            stats["failed"] += 1
+        return [None]
+    mid = len(sentences) // 2
+    return annotate_batch(client, sentences[:mid], stats) + annotate_batch(client, sentences[mid:], stats)

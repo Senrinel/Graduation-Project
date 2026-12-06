@@ -123,10 +123,10 @@ def test_upload_default_params_forwarded_correctly(api_env, monkeypatch):
     assert resp.status_code == 200
     assert captured["include_channel1"] is True
     assert captured["channel1_engines"] is None
-    assert captured["include_channel2"] is True
-    assert captured["include_channel3"] is True
-    assert captured["denoise"] is True
-    assert captured["sample_rate_fps"] == 1.0
+    assert captured["include_channel2"] is False
+    assert captured["include_channel3"] is False
+    assert captured["denoise"] is False
+    assert captured["sample_rate_fps"] == 3.0
     assert captured["max_frames"] is None
     assert captured["model"] == main_mod.API_CONFIG["llm_model"]
     assert captured["base_url"] == main_mod.API_CONFIG["llm_base_url"]
@@ -174,19 +174,19 @@ def test_upload_test_parameters_forwarded(api_env, monkeypatch):
     }
 
 
-def test_results_default_channel_is_channel3(api_env):
+def test_results_default_channel_is_channel1_komoran(api_env):
     resp = _upload(api_env)
     job_id = resp.json()["job_id"]
 
     _write_export_csv(
-        api_env["tmp_path"] / "output" / job_id / "channel3" / "export.csv",
+        api_env["tmp_path"] / "output" / job_id / "channel1_komoran" / "export.csv",
         [{"原文": "집", "中文": "家", "詞性": "명사", "例句": "", "備註": ""}],
     )
 
     results = api_env["client"].get(f"/api/jobs/{job_id}/results")
     assert results.status_code == 200
     body = results.json()
-    assert body["channel"] == "channel3"
+    assert body["channel"] == "channel1_komoran"
     assert body["record_count"] == 1
 
 
@@ -214,7 +214,7 @@ def test_results_invalid_channel_returns_400(api_env):
 def test_results_channel_not_yet_produced_returns_404_with_context(api_env):
     resp = _upload(api_env)
     job_id = resp.json()["job_id"]
-    results = api_env["client"].get(f"/api/jobs/{job_id}/results")  # channel3，尚未寫出任何檔案
+    results = api_env["client"].get(f"/api/jobs/{job_id}/results")  # channel1_komoran，尚未寫出任何檔案
     assert results.status_code == 404
     detail = results.json()["detail"]
     assert "尚無結果" in detail
@@ -230,7 +230,7 @@ def test_export_csv_returns_file_content(api_env):
     resp = _upload(api_env)
     job_id = resp.json()["job_id"]
     _write_export_csv(
-        api_env["tmp_path"] / "output" / job_id / "channel3" / "export.csv",
+        api_env["tmp_path"] / "output" / job_id / "channel1_komoran" / "export.csv",
         [{"原文": "집", "中文": "家", "詞性": "명사", "例句": "", "備註": ""}],
     )
 

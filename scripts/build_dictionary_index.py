@@ -1,37 +1,18 @@
 """
-韓中字典索引建立腳本 (Phase 5 Channel 1 / 3 共用基礎建設)
-==============================================================
-將 `韩中字典xml/` 底下 11 個 LMF (Lexical Markup Framework) XML 檔
-（國立國語院《한국어기초사전》，約 5.6 萬筆詞條）解析後，寫入一份
-SQLite 索引檔，供 `src/nlp/dictionary.py` 快速依「韓文寫法」查詢。
+把 韩中字典xml/ 的 11 個 LMF XML（國立國語院《한국어기초사전》，約 5.6 萬筆詞條）
+解析成 SQLite 索引，供 src/nlp/dictionary.py 依韓文寫法查詢。只需建立一次。
 
-設計原則（見 PHASE5_MULTI_CHANNEL_PLAN.md 第 1、13.2 節）：
-- 索引只需在開發/測試階段建立一次，之後重複使用，不影響成品執行效能。
-- 原始 XML 內所有欄位都以 `<feat att="..." val="..." />` 表示，本腳本一律
-  用 ElementTree 直接讀取 att/val 屬性，不依賴文字節點內容。
-- 「無對應中文詞彙」在原始資料中固定以字串 "(无对应词汇)" 表示（已於
-  11 個檔案中實測確認為唯一寫法，見 config.settings.DICTIONARY_CONFIG
-  的 no_equivalent_marker），索引建立時正規化為空字串，查詢端不需要
-  再特別判斷這個特殊字串。
+- XML 欄位都是 <feat att="..." val="..."/>，直接讀屬性。
+- 「(无对应词汇)」表示沒有中文對譯，寫入時改成空字串。
+- LexicalEntry 的 id 不唯一（11 個檔案中有 54 組重複，最多一組 28 個詞條共用 id=73278，
+  多為慣用語與基礎詞共用），所以主鍵用自動遞增的 entry_pk，原始 id 只當一般欄位。
 
-已知資料品質問題（實測發現，重要）：
-- `LexicalEntry` 的 `att="id"` 屬性（本檔案稱為 entry_id）**並非唯一**。
-  實測 11 個檔案中共發現 54 組 entry_id 被重複使用，其中最多一組
-  （id=73278）被 28 個完全不同的詞條（例如「한」「한 건 하다」「한
-  귀로 흘리다」等慣用語）共用同一個 id。研判是原始辭典資料把「衍生
-  慣用語」跟「基礎詞」歸在同一個 id 底下所致。因此本索引**不能**用
-  entry_id 當作資料庫主鍵（若用 entry_id 當主鍵、以 INSERT OR REPLACE
-  處理，會讓同一 id 底下除了最後一筆以外的詞條全部被覆寫遺失）。
-  解法：entries 表改用自動遞增的 entry_pk 當主鍵，entry_id 僅作為
-  一般欄位保留（供追溯原始資料使用，非唯一）。
+資料表：
+    entries         LexicalEntry（同形詞），主鍵 entry_pk
+    senses          Sense（詞義），一個 entry 可有多個
+    sense_examples  例句，一個 Sense 可有多筆
+    equivalents     多語對譯，一個 Sense 可有多國語言
 
-資料庫結構（4 張表，詳見各 CREATE TABLE 註解）：
-    entries         一筆 LexicalEntry（同形詞候選），主鍵為 entry_pk（非原始 entry_id）
-    senses          一筆 Sense（詞義候選，同一 entry 可能有多個）
-    sense_examples  一筆例句（同一 Sense 可能有多筆，依 type 分類）
-    equivalents     一筆多語對照翻譯（同一 Sense 可能有多國語言）
-
-用法：
     python scripts/build_dictionary_index.py
     python scripts/build_dictionary_index.py --xml-dir 韩中字典xml --output data/dictionary_index.sqlite3
 """
@@ -47,7 +28,6 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Iterator
 
-# 讓腳本可以直接用 `python scripts/build_dictionary_index.py` 執行
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config.settings import DICTIONARY_CONFIG  # noqa: E402

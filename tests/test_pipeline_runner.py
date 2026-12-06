@@ -71,7 +71,7 @@ def test_success_path_all_stages_recorded(tmp_path):
     store.create_job("job1", "job1", "a.mkv", include_channel2=True)
 
     run_full_pipeline(
-        "job1", "video.mkv", store, include_channel2=True,
+        "job1", "video.mkv", store, include_channel2=True, include_channel3=True,
         data_output_root=str(tmp_path / "output"),
         stage_functions=_base_fns(),
     )
@@ -93,7 +93,7 @@ def test_success_path_without_channel2(tmp_path):
     store.create_job("job1", "job1", "a.mkv", include_channel2=False)
 
     run_full_pipeline(
-        "job1", "video.mkv", store, include_channel2=False,
+        "job1", "video.mkv", store, include_channel2=False, include_channel3=True,
         data_output_root=str(tmp_path / "output"),
         stage_functions=_base_fns(),
     )
@@ -157,7 +157,7 @@ def test_gpu_check_exception_stops_pipeline(tmp_path):
 
 
 def test_phase3_systemexit_is_caught_not_crashed(tmp_path):
-    """SystemExit 對應真實 ensure_gpu_available() 失敗的情境，不應該讓整個背景工作直接崩潰。"""
+    """SystemExit 模擬 GPU 偵測失敗的情境，不應該讓整個背景工作直接崩潰。"""
     store = _make_store(tmp_path)
     store.create_job("job1", "job1", "a.mkv")
 
@@ -193,7 +193,7 @@ def test_channel_failures_are_independent_and_job_still_done(tmp_path):
         calls.append(("channel3",))
 
     run_full_pipeline(
-        "job1", "video.mkv", store, include_channel2=True,
+        "job1", "video.mkv", store, include_channel2=True, include_channel3=True,
         data_output_root=str(tmp_path / "output"),
         stage_functions=_base_fns(
             channel1=channel1_fails_for_kkma, channel2=channel2_fails, channel3=channel3_ok,
@@ -319,7 +319,7 @@ def test_channel1_engines_subset_only_runs_selected_engines(tmp_path):
         called_engines.append(engine)
 
     run_full_pipeline(
-        "job1", "video.mkv", store, include_channel2=False,
+        "job1", "video.mkv", store, include_channel2=False, include_channel3=True,
         channel1_engines=["okt", "mecab"],
         data_output_root=str(tmp_path / "output"),
         stage_functions=_base_fns(channel1=channel1_spy),

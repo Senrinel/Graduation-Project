@@ -44,13 +44,6 @@ def test_no_gpu_falls_back_to_cpu(monkeypatch):
     assert info == []
 
 
-def test_no_gpu_does_not_terminate_program(monkeypatch):
-    gpu_check = _install_fake_torch(monkeypatch, available=False)
-    # 確保降級模式下不以 SystemExit 終止程式
-    res = gpu_check.ensure_gpu_available()
-    assert res == []
-
-
 def test_gpu_available_returns_correct_info(monkeypatch):
     fake_device = {
         "name": "NVIDIA GeForce RTX 4090",

@@ -1,21 +1,11 @@
-"""
-測試 src/dedup/deduplicator.py（Phase 4：時序去重）。
-
-2026-07-27：使用者本機真實測試回報「時序去重明顯缺失，擷取的字句多處
-重複」，用真實資料（data/output/50f108b80fcd4b3ca8b5467cf12f7760）確認
-根因：舊版 deduplicate() 只用單一 current_text 追蹤，遇到真實影格常見的
-「同一時間畫面上同時有多個不同文字」（例如單字卡影片 학원／대학교／
-학교／학생 同時出現、逐格輪替），就無法把同一個字跨影格合併——見
-PROJECT_NOTES.md 第 18 節。這裡的測試刻意重現這個真實情境（而非只測試
-單一文字流的簡單案例），確保修正後的多群組追蹤邏輯正確。
-"""
+"""src/dedup/deduplicator.py：多群組時序去重、模糊比對與單一暫存對照組。"""
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.dedup.deduplicator import deduplicate  # noqa: E402
+from src.dedup.deduplicator import deduplicate, deduplicate_single_register, levenshtein, similarity  # noqa: E402
 from src.schemas import OCRResult  # noqa: E402
 
 
@@ -96,3 +86,32 @@ def test_deduplicate_avg_confidence_computed_correctly():
     merged = deduplicate(results)
     assert len(merged) == 1
     assert merged[0].avg_confidence == 0.9
+
+
+def test_levenshtein_and_similarity():
+    assert levenshtein("안녕하세요", "안녕하세요") == 0
+    assert levenshtein("안녕하세요", "안녕하세오") == 1
+    assert levenshtein("", "abc") == 3
+    assert similarity("abcd", "abce") == 0.75
+
+
+def test_fuzzy_merges_ocr_variants_and_keeps_most_common_text():
+    results = [_r("오늘 날씨가 좋네요", 0.0), _r("오늘 날씨가 좋네오", 1.0),
+               _r("오늘 날씨가 좋네요", 2.0), _r("오늘 날씨가 좋네요", 3.0)]
+    exact = deduplicate(results, max_gap_sec=2.5, fuzzy_threshold=0.0)
+    fuzzy = deduplicate(results, max_gap_sec=2.5, fuzzy_threshold=0.8)
+    assert len(exact) == 2
+    assert len(fuzzy) == 1
+    assert fuzzy[0].text == "오늘 날씨가 좋네요"
+    assert (fuzzy[0].start_time, fuzzy[0].end_time) == (0.0, 3.0)
+
+
+def test_fuzzy_does_not_merge_different_sentences():
+    results = [_r("오늘 날씨가 좋네요", 0.0), _r("내일은 비가 와요", 1.0)]
+    assert len(deduplicate(results, max_gap_sec=1.5, fuzzy_threshold=0.8)) == 2
+
+
+def test_single_register_breaks_on_alternating_texts():
+    results = [_r("학교", 0.0), _r("학생", 0.0), _r("학교", 1.0), _r("학생", 1.0)]
+    assert len(deduplicate(results, max_gap_sec=1.5)) == 2
+    assert len(deduplicate_single_register(results, max_gap_sec=1.5)) == 4

@@ -1,12 +1,10 @@
 import json
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api.main import create_app
 from src.api import local_media as media
-from src.api.ai_context import AIError
 from src.api.job_store import JobStore
 from src.api.results_reader import read_subtitles
 
@@ -81,7 +79,7 @@ def test_job_persists_real_subtitles_and_no_credentials(tmp_path,monkeypatch):
     media.run_media_job('job','clip.mp4',store,str(tmp_path/'output'),'dict','gemini_audio',{'key':'secret-not-persisted','model':'test'})
     assert store.get_job('job')['status']=='done'
     assert read_subtitles(tmp_path/'output','job')==[{'start':0,'end':2,'text':'안녕'}]
-    assert 'secret-not-persisted' not in (tmp_path/'output/job/local.json').read_text()
+    assert 'secret-not-persisted' not in (tmp_path/'output/job/local.json').read_text(encoding="utf-8")
 
 
 def test_empty_output_is_failure_not_fake_success(tmp_path,monkeypatch):
@@ -145,7 +143,7 @@ def test_model_timestamp_corrections_are_visible_in_job_warning(tmp_path,monkeyp
     monkeypatch.setattr(media,'recognize',recognized)
     monkeypatch.setattr('src.api.youtube_import.export_subtitle_dictionary',lambda *_:None)
     media.run_media_job('job','clip.mp4',store,str(tmp_path/'output'),'dict','local_audio')
-    source=json.loads((tmp_path/'output/job/local.json').read_text())['source']
+    source=json.loads((tmp_path/'output/job/local.json').read_text(encoding="utf-8"))['source']
     assert '已略過 2 段' in source['warning']
     assert store.get_job('job')['status']=='done'
 

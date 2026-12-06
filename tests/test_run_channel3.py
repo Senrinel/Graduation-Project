@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-pytest.importorskip("mecab")
+pytest.importorskip("MeCab")
 
 from scripts.build_dictionary_index import build_index  # noqa: E402
 from scripts.run_channel3 import run  # noqa: E402

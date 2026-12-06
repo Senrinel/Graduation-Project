@@ -1,0 +1,50 @@
+# 測試集：9 支影片，每級 3 支，每支取 300 秒。
+# 驗證方式：從片段中隨機抽 20 句 CC，擷取該句中點畫面，人工比對燒錄字幕（data/gt/sheets/<id>.jpg）。
+# match = 20 張中畫面字幕與 CC 相同的張數（只差標點、空白、括號算相同）。
+segment_sec: 300
+videos:
+  - id: o6AP3nVNj_8
+    level: easy
+    start: 180
+    match: 20
+    note: 插畫故事；字幕在對話框或畫面中央，白底黑字，單行
+  - id: -11--LSPNB0
+    level: easy
+    start: 350
+    match: 20
+    note: 插畫對話；黑色半透明框白字，常為兩行；CC 一句常對應畫面上兩句，時間邊界較粗
+  - id: ztRwpgJy-WQ
+    level: easy
+    start: 270
+    match: 19
+    note: 插畫故事；前半字幕在上方，後半為問答卡片（同一畫面多行累加）
+  - id: BSm9JMEp8E8
+    level: medium
+    start: 270
+    match: 20
+    note: 實拍訪談（ODG）；小字白字無外框，淺灰背景，對比低
+  - id: sUJrHQV3IhE
+    level: medium
+    start: 130
+    match: 20
+    note: 實拍訪談（ODG）；小字白字無外框，深色背景，有燈串干擾
+  - id: yng3y_p5_Do
+    level: medium
+    start: 510
+    match: 19
+    note: 談話節目；下方小字幕含講者名牌，穿插大字強調字卡與資料畫面
+  - id: ZoiIMLbE_3Y
+    level: hard
+    start: 490
+    match: 19
+    note: 綜藝（워크맨）；對白字幕＋大量括號字卡，位置不固定，台標浮水印
+  - id: AgYHdbyCQ0E
+    level: hard
+    start: 660
+    match: 19
+    note: 綜藝（스브스뉴스）；小字幕、字卡、劇中引文，畫面背景多變
+  - id: SRyk6t77Er8
+    level: hard
+    start: 2450
+    match: 18
+    note: 綜藝（핑계고）；多人對話氣泡散布畫面各處、多行、彩色大字字卡

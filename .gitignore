@@ -62,3 +62,12 @@ data/jobs.sqlite3
 # Local recognition model downloads and desktop runtime
 data/models/
 data/desktop/
+
+# experiments_v2: videos, caches and smoke-run output are regenerated locally
+experiments_v2/data/*
+!experiments_v2/data/gt/
+experiments_v2/data/gt/sheets/
+experiments_v2/results/cache/
+experiments_v2/results/logs/
+experiments_v2/results/*.rar
+experiments_v2/results_smoke/

@@ -1,0 +1,101 @@
+﻿video,subtitle,word,lemma,pos,dict_hit,translation,斷詞正確(Y/N),原形正確(Y/N),釋義符合句意(Y/N)
+ZoiIMLbE_3Y,인정해 안해 갈네요 거의 예,예,예,NNG,True,以前,N,N,N
+AgYHdbyCQ0E,이게 만의에,만의,만의,NNG,False,,N,N,N
+ztRwpgJy-WQ,우리논 산책올 마치고 집으로 돌아앉어요,마치,마치다,VV,True,结束，完成,Y,Y,Y
+BSm9JMEp8E8,하랑이가 좀 도와출래요,추,추다,VV,True,跳,N,N,N
+ztRwpgJy-WQ,네 유나는 벤치에 앉아요 그리고 제로름 옆에 앉혀요,앉히,앉히다,VV,True,使坐下,Y,Y,Y
+AgYHdbyCQ0E,딸,딸,딸,NNG,True,女儿,Y,Y,Y
+AgYHdbyCQ0E,그도 여전히 규칙올 어길 거고,규칙,규칙,NNG,True,规则，规定，条例,Y,Y,Y
+BSm9JMEp8E8,당연히 이런 생각이 들어요,들,들다,VV,True,进去，进入,Y,Y,N
+sUJrHQV3IhE,밖을 활보하면서 다날 수도 없고,다,다,MAG,True,全，都,N,N,N
+sUJrHQV3IhE,사람에 대한 감정이 남아 있을 때,사람,사람,NNG,True,人,Y,Y,Y
+AgYHdbyCQ0E,할 말 없음,하,하다,VV,True,做，干,Y,Y,Y
+BSm9JMEp8E8,예전처럼 사랑 받들,사랑,사랑,NNG,True,爱，爱情，恋情,Y,Y,Y
+ztRwpgJy-WQ,그리고 유나도 손올 깨끗이 씻없어요,씻,씻다,VV,True,洗，刷,Y,Y,Y
+ZoiIMLbE_3Y,많이 가요,많이,많이,MAG,True,多,Y,Y,Y
+yng3y_p5_Do,자페 유병률올 들여다보니까,들여다보,들여다보다,VV,True,往里看,Y,Y,Y
+AgYHdbyCQ0E,속이 병 뚫리는 사이다,병,병,NNG,True,病,N,N,N
+-11--LSPNB0,화장실에 휴지가 없네요,휴지,휴지,NNG,True,废纸,Y,Y,N
+o6AP3nVNj_8,아침이에요,아침,아침,NNG,True,早上，早晨,Y,Y,Y
+sUJrHQV3IhE,생각을 많이 하게 뒷어요,많이,많이,MAG,True,多,Y,Y,Y
+ZoiIMLbE_3Y,혹시 티어가 어떻게,어떻,어떻다,VA,True,怎么样,Y,Y,Y
+SRyk6t77Er8,아이거튼 다른 조건올,오,오다,VV,True,来，来到,N,N,N
+SRyk6t77Er8,헤어심도 알꽤,알,알다,VV,True,知道，明白,N,N,N
+ztRwpgJy-WQ,그리고 유나는 제로록 산책시켜요,유나,유나,NNP,False,,Y,Y,N
+sUJrHQV3IhE,어떻게 된 게 두근거림이 전보다 심해적어,심하,심하다,VA,True,严重,Y,Y,Y
+BSm9JMEp8E8,목소리가 예어요,목소리,목소리,NNG,True,嗓音，声音,Y,Y,Y
+AgYHdbyCQ0E,뒷고 디음엔 무슨 일이 일어나조,일어나,일어나다,VV,True,起，起来,Y,Y,Y
+ZoiIMLbE_3Y,티어가 어떻게 되세요,어떻게,어떻게,MAG,False,,Y,Y,N
+AgYHdbyCQ0E,말생올 피율 거예요,피율,피율,NNG,False,,N,N,N
+AgYHdbyCQ0E,바다로 나가지 마,나가,나가다,VV,True,出，出去,Y,Y,Y
+yng3y_p5_Do,치료,치료,치료,NNG,True,治疗,Y,Y,Y
+ztRwpgJy-WQ,유나와 제로는 공원으로 가요,유나,유나,NNG,False,,Y,Y,N
+BSm9JMEp8E8,지금 나이가 어떻게,지금,지금,MAG,True,现在,Y,Y,Y
+sUJrHQV3IhE,지금도 하고 있어요,지금,지금,NNG,True,现在,Y,Y,Y
+o6AP3nVNj_8,집에 아빠가 있어요,있,있다,VA,True,待着,Y,Y,Y
+-11--LSPNB0,네 조금 매워요,조금,조금,MAG,True,一点点，稍微，略微,Y,Y,Y
+-11--LSPNB0,혹시 다른 한국 음식도,한국,한국,NNP,True,韩国,Y,Y,Y
+BSm9JMEp8E8,안 그래요,안,안,MAG,True,里，里面,Y,Y,N
+AgYHdbyCQ0E,회장실어서 어디 부품이 빠진 채로 나오는 거조,빠지,빠지다,VV,True,脱落，掉,Y,Y,Y
+sUJrHQV3IhE,들은 것도 신기해요,들,들다,VV,True,进去，进入,Y,N,N
+ZoiIMLbE_3Y,한 수 배워도 돌까 해가지고,하,하다,VV,True,做，干,Y,Y,Y
+yng3y_p5_Do,때문이아니터라도,터,터다,VV,True,基，址,N,N,N
+yng3y_p5_Do,그래서 카너 박사가 유행시권 말이,시,시,NNG,True,市,N,N,N
+ZoiIMLbE_3Y,자강열천,자강,자강,NNG,False,,N,N,N
+-11--LSPNB0,김치찌개도 매위요,위요,위요,NNG,False,,N,N,N
+SRyk6t77Er8,합마리논 아파트에서,마리,마리,NNP,True,只，头，条,N,N,N
+SRyk6t77Er8,한번 개판 만들어 쥐,쥐,쥐,NNG,True,老鼠，耗子,N,N,N
+AgYHdbyCQ0E,잇몸 만개,잇몸,잇몸,NNG,True,牙龈，牙床,Y,Y,Y
+AgYHdbyCQ0E,드라마 금단 현상,현상,현상,NNG,True,现象，景象,Y,Y,Y
+ZoiIMLbE_3Y,키보드 마우스 닦기,키보드,키보드,NNG,True,键盘,Y,Y,Y
+SRyk6t77Er8,나기고이제 집에,기,기다,VV,True,爬，爬行,N,N,N
+AgYHdbyCQ0E,영화 도리 찾아서,도리,도리,NNG,True,道理，道义，情理,Y,Y,N
+ZoiIMLbE_3Y,그러니까 브론즈는 아니라 그러고 플래는 맞대,그러,그러다,VV,True,那样子,Y,Y,Y
+AgYHdbyCQ0E,네 말 안 듣는,듣,듣다,VV,True,听,Y,Y,Y
+ZoiIMLbE_3Y,저도 원래 골드없거든요,없,없다,VA,True,没有,N,N,N
+yng3y_p5_Do,숨길 수밖에 없어,없,없다,VA,True,没有,Y,Y,Y
+ZoiIMLbE_3Y,아니요 아니요 골드랑 실버는 그냥,골드,골드,NNP,False,,Y,Y,N
+BSm9JMEp8E8,그러다 보니까 년이 또 흙 가버리기도 햇어요,년,년,NNG,True,娘们儿,Y,Y,N
+BSm9JMEp8E8,근데 요즘,요즘,요즘,NNG,True,最近，近来，这阵子,Y,Y,Y
+yng3y_p5_Do,미국 당시의 분위기는 아파트도 아니고다 주택이고,다,다,MAG,True,全，都,Y,Y,Y
+ZoiIMLbE_3Y,야 너네 왜 마우스가 빠르나 내 거보다,왜,왜,MAG,True,,Y,Y,N
+sUJrHQV3IhE,게 느껴질 것 같아요,같,같다,VA,True,相同，一样，一致,Y,Y,Y
+o6AP3nVNj_8,저논 학교에 안 가요,가,가다,VV,True,去,Y,Y,Y
+BSm9JMEp8E8,민서양,민,민,NNP,False,,N,N,N
+BSm9JMEp8E8,하나 둘 셋하면 얼굴 화요,화요,화요,NNG,False,,N,N,N
+sUJrHQV3IhE,그 다음에 도마뱀올 받앗어요,받,받다,VV,True,收到 ，得到,Y,Y,Y
+yng3y_p5_Do,근데 이 사람이 말을 잘하면서 유명세가 생기는데,사람,사람,NNG,True,人,Y,Y,Y
+yng3y_p5_Do,시작한 브루노 베텔하임,시작,시작,NNG,True,开始，开端，开头，起始，起头,Y,Y,Y
+SRyk6t77Er8,덕분에 알게 된 풍부한 감정들,되,되다,VV,True,成为，变为,Y,Y,Y
+yng3y_p5_Do,냉장고엄마라눈말휘내다,냉장고,냉장고,NNG,True,冰箱,Y,Y,Y
+SRyk6t77Er8,싫에 집에 반려동물이,싫,싫다,VA,True,讨厌,N,N,N
+ztRwpgJy-WQ,공원에 벤치가 있없어요,있,있다,VA,True,待着,Y,Y,N
+yng3y_p5_Do,시작한 브루노 베텔하임,하임,하임,NNG,False,,N,N,N
+SRyk6t77Er8,형이 외고 하니까,형,형,NNG,True,哥，哥哥,Y,Y,Y
+AgYHdbyCQ0E,마저 틀어주세요,틀,틀다,VV,True,扭，转，拧,Y,Y,Y
+-11--LSPNB0,이 음식 자주 먹어요,자주,자주,MAG,True,常常，经常,Y,Y,Y
+-11--LSPNB0,아직은요,아직,아직,MAG,True,尚未，还，仍然,Y,Y,Y
+sUJrHQV3IhE,민서 이별해 본 적 있어,이별,이별,NNG,True,离别，告别,Y,Y,Y
+BSm9JMEp8E8,정말요,정말,정말,MAG,True,真的，事实，真话,Y,Y,Y
+BSm9JMEp8E8,맞조,조,조,NNG,True,组，小组,N,N,N
+ZoiIMLbE_3Y,팬미팅 뛰야 이거,뛰,뛰다,VV,True,跳，蹦,Y,Y,N
+sUJrHQV3IhE,주변의 관심은 되게 받고 싶은데 나 혼자 있으니까,되게,되게,MAG,True,很，极了,Y,Y,Y
+yng3y_p5_Do,가장영향력있눈정신과의사가돼,영향,영향,NNG,True,影响,Y,Y,Y
+yng3y_p5_Do,일란성 쌍둥이와 이란성 쌍둥이름 대상으로,이란,이란,NNG,True,,N,N,N
+ZoiIMLbE_3Y,와 씨,와,와,NNP,True,,Y,Y,N
+ztRwpgJy-WQ,유나와 제로는 행복해요,행복,행복,NNG,True,幸福,Y,Y,Y
+sUJrHQV3IhE,방에 혼자 남겨저서,방,방,NNG,True,房间,Y,Y,Y
+ztRwpgJy-WQ,둘은 차로 어디에 가요,가요,가요,NNG,True,歌谣,N,N,N
+ZoiIMLbE_3Y,저희가 유명한 유튜브틀 촬영하고 있어요,유튜브,유튜브,NNP,False,,Y,Y,N
+SRyk6t77Er8,개미집 관찰 학습 교구가 있음,개미집,개미집,NNG,True,蚂蚁窝,Y,Y,Y
+sUJrHQV3IhE,네 눈동자흘 닮앉어,흘,흘,NNG,False,,N,N,N
+-11--LSPNB0,저논 섞어국밥 하나 주세요,논,논,NNG,True,水田，稻田,N,N,N
+sUJrHQV3IhE,생각할 시간이 많이 필요한 거 같아,많이,많이,MAG,True,多,Y,Y,Y
+BSm9JMEp8E8,그래서 사실은 좀 걱정되요,사실,사실,MAG,True,事实,Y,Y,Y
+ZoiIMLbE_3Y,넘티어,넘,넘,MAG,False,,Y,N,N
+SRyk6t77Er8,이런 계 시키꽤,꽤,꽤,MAG,True,颇，相当，还,N,N,N
+-11--LSPNB0,바로 가져다 드질게요,바로,바로,MAG,True,笔直地,Y,Y,N
+sUJrHQV3IhE,밖을 활보하면서 다날 수도 없고,나,나다,VV,True,长出，发，生,N,N,N
+yng3y_p5_Do,쌍둥이 전부가 둘다 자증이다 라고 하면,다,다,MAG,True,全，都,Y,Y,Y
+yng3y_p5_Do,이사람이 유태인유대인입니다,사람,사람,NNG,True,人,Y,Y,Y
+sUJrHQV3IhE,뭐 연예인이라고 해서 외로움올 많이 느낌다기 보다는,느낌,느낌,NNG,True,感觉，感受,Y,N,Y

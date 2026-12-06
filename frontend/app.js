@@ -1,20 +1,12 @@
-// Phase 7 前端邏輯（2026-07-26）。與 src/api/main.py 的 REST API 契約保持一致：
-//   POST /api/upload                  上傳影片 + 觸發完整流程
-//   GET  /api/jobs/{id}/status        查詢狀態＋各階段耗時
-//   GET  /api/jobs/{id}/results       取得指定通道的匯出結果
-//   GET  /api/jobs/{id}/frame         取得指定時間戳記最接近的真實 OCR 影格
+// 前端邏輯，對應 src/api/main.py：
+//   POST /api/upload                  上傳影片並開始處理
+//   GET  /api/jobs/{id}/status        狀態與各階段耗時
+//   GET  /api/jobs/{id}/results       指定通道的結果
+//   GET  /api/jobs/{id}/frame         最接近指定時間的影格
 //   POST /api/jobs/{id}/export        匯出 CSV
-//   GET  /api/environment             一鍵確認環境是否齊全（Phase 7 測試用，見下方）
-//
-// 本檔案分兩部分：
-//   1) 「測試用工具區」相關邏輯（環境檢查、參數/通道選擇、階段耗時顯示）——
-//      這部分連同 index.html 裡的 <section id="test-panel"> 在成品完成後
-//      會被使用者要求整個移除，移除方式：刪掉該 <section> + 這裡對應的
-//      事件綁定與函式即可，不影響下面「核心功能」的任何程式碼。
-//   2) 「核心功能」：檔案選取／開始／輪詢狀態／顯示結果／匯出——這部分是
-//      正式成品也會保留的功能。
+//   GET  /api/environment             環境檢查
 
-const API_BASE = ""; // 與後端同源（由 FastAPI 掛載靜態檔案提供），見 src/api/main.py
+const API_BASE = ""; // 與後端同源
 
 let currentJobId = null;
 let pollTimer = null;
@@ -97,7 +89,7 @@ async function startJob() {
 
   // --- 測試用參數（見 1) 段落說明，成品完成後這些欄位會被移除或改為固定值）---
   form.append("denoise", document.getElementById("param-denoise").checked);
-  form.append("sample_rate_fps", document.getElementById("param-fps").value || "1.0");
+  form.append("sample_rate_fps", document.getElementById("param-fps").value || "3");
 
   const maxFrames = document.getElementById("param-max-frames").value;
   if (maxFrames) form.append("max_frames", maxFrames);

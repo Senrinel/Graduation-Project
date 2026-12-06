@@ -24,7 +24,7 @@
       <h3>舊版實驗管線參數</h3><p class="help">下列參數與通道保留供舊版管線使用，不影響上方四種影片辨識方式。新的影片辨識請使用上方的範圍、模型與取樣設定。</p>
       <div class="param-grid">
         <label>取樣率 (FPS)
-          <input type="number" id="param-fps" value="1.0" step="0.1" min="0.1" />
+          <input type="number" id="param-fps" value="3" step="0.1" min="0.1" />
         </label>
         <label>最大影格數（留空＝不限制）
           <input type="number" id="param-max-frames" min="1" />
@@ -54,7 +54,7 @@
         </label>
       </div>
       <label class="checkbox-label">
-        <input type="checkbox" id="param-denoise" checked /> 是否去雜訊 (denoise)
+        <input type="checkbox" id="param-denoise" /> 是否去雜訊 (denoise)
       </label>
     </div>
 
@@ -64,16 +64,16 @@
         <input type="checkbox" id="channel1-toggle" checked /> Channel 1（本地套件）
       </label>
       <div id="channel1-engines" class="engine-list">
-        <label><input type="checkbox" class="c1-engine" value="okt" checked /> Okt</label>
+        <label><input type="checkbox" class="c1-engine" value="okt" /> Okt</label>
         <label><input type="checkbox" class="c1-engine" value="komoran" checked /> Komoran</label>
-        <label><input type="checkbox" class="c1-engine" value="kkma" checked /> Kkma</label>
-        <label><input type="checkbox" class="c1-engine" value="mecab" checked /> Mecab-ko</label>
+        <label><input type="checkbox" class="c1-engine" value="kkma" /> Kkma</label>
+        <label><input type="checkbox" class="c1-engine" value="mecab" /> Mecab-ko</label>
       </div>
       <label class="checkbox-label">
-        <input type="checkbox" id="channel2-toggle" checked /> Channel 2（本地 LLM，耗時可能近 1 小時）
+        <input type="checkbox" id="channel2-toggle" /> Channel 2（本地 LLM，耗時可能近 1 小時）
       </label>
       <label class="checkbox-label">
-        <input type="checkbox" id="channel3-toggle" checked /> Channel 3（混合通道）
+        <input type="checkbox" id="channel3-toggle" /> Channel 3（混合通道）
       </label>
     </div>
 

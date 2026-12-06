@@ -1,23 +1,7 @@
 """
-KoNLPy 五引擎環境檢查腳本 (Phase 5 環境建制)
-==============================================
-獨立驗證 Channel 1 需要用到的五個韓文斷詞引擎（Okt / Komoran / Kkma /
-Hannanum / Mecab-ko）是否都能正確初始化與執行，並印出每個引擎對同一句
-測試文字的斷詞結果與耗時，方便比較。
+檢查 Okt、Komoran、Kkma（需 JDK）與 Mecab-ko（mecab-python3 + mecab-ko-dic，失敗才退回 konlpy.tag.Mecab）
+能否初始化，並印出同一句測試文字的斷詞結果與耗時。未安裝的引擎會標示後略過。
 
-Okt / Komoran / Kkma / Hannanum 僅需 `pip install konlpy` + JDK 11+；
-Mecab-ko 優先嘗試 `python-mecab-ko`（純 pip 安裝，自帶字典，不需編譯，
-見 LOCAL_TESTING.md「Phase 5 環境建制」），失敗才退回 `konlpy.tag.Mecab`
-（需另外編譯系統版 mecab + mecab-ko-dic）。若都未安裝，本腳本會印出清楚
-的「未安裝」訊息並略過，不會讓整個腳本失敗。
-
-已知問題：Hannanum（`kr.lucypark.jhannanum`）在較新版本 JDK（實測 JDK 21）
-下會因為該套件內部用 `getProtectionDomain().getCodeSource()` 尋找自身資源
-路徑的舊寫法失效而丟出 NullPointerException；JDK 11 下正常。若你的
-`java -version` 是 17/21 以上且 Hannanum 失敗，屬已知相容性問題，
-可安裝 JDK 11 並將 `JAVA_HOME` 指向該版本後再試。
-
-用法：
     python scripts/check_konlpy_engines.py
 """
 
@@ -36,12 +20,11 @@ JAVA_ENGINES = [
     ("Okt", "Okt"),
     ("Komoran", "Komoran"),
     ("Kkma", "Kkma"),
-    ("Hannanum", "Hannanum"),
 ]
 
 
 def check_java_engines() -> dict:
-    """檢查四個純 Java 引擎（Okt/Komoran/Kkma/Hannanum）。"""
+    """檢查 Okt、Komoran、Kkma。"""
     results = {}
     try:
         import konlpy.tag as konlpy_tag
@@ -73,15 +56,7 @@ def check_java_engines() -> dict:
 
 
 def check_mecab() -> dict:
-    """
-    檢查 Mecab-ko。
-
-    依序嘗試：
-    1. mecab-python3 + mecab-ko-dic（現代跨平台預編譯 wheel，支援 Python 3.8 ~ 3.14+）
-    2. python-mecab-ko（舊版二進位 wheel）
-    3. konlpy.tag.Mecab（需系統編譯安裝 mecab 引擎 + mecab-ko-dic）
-    """
-    # 1. 優先嘗試 mecab-python3 + mecab-ko-dic
+    """先試 mecab-python3 + mecab-ko-dic，再試 konlpy.tag.Mecab（需另外編譯 mecab 與字典）。"""
     try:
         import mecab_ko_dic
         import MeCab as _NativeMeCab
@@ -106,27 +81,6 @@ def check_mecab() -> dict:
         pass
     except Exception as e:
         print(f"[失敗] mecab-python3 已安裝但執行失敗: {type(e).__name__}: {e}")
-
-    # 2. 嘗試 python-mecab-ko
-    try:
-        from mecab import MeCab as PyMecab
-
-        t0 = time.time()
-        tagger = PyMecab()
-        init_s = time.time() - t0
-        t0 = time.time()
-        morphs = tagger.morphs(TEST_SENTENCE)
-        pos = tagger.pos(TEST_SENTENCE)
-        run_s = time.time() - t0
-        backend_name = getattr(tagger, "_backend", "python-mecab-ko")
-        print(f"[OK] Mecab-ko（{backend_name}）: 初始化 {init_s:.3f}s，斷詞 {run_s*1000:.2f}ms")
-        print(f"     morphs = {morphs}")
-        print(f"     pos    = {pos}")
-        return {"available": True, "backend": backend_name, "init_s": init_s, "run_s": run_s}
-    except (ImportError, ModuleNotFoundError):
-        pass  # 尚未安裝 python-mecab-ko，往下嘗試 konlpy.tag.Mecab
-    except Exception as e:
-        print(f"[失敗] python-mecab-ko 已安裝但執行失敗: {type(e).__name__}: {e}")
 
     try:
         from konlpy.tag import Mecab
@@ -156,7 +110,7 @@ def check_mecab() -> dict:
 
 def main() -> None:
     print(f"測試句：「{TEST_SENTENCE}」\n")
-    print("=== 純 Java 引擎（Okt / Komoran / Kkma / Hannanum）===")
+    print("=== Java 引擎（Okt / Komoran / Kkma）===")
     java_results = check_java_engines()
 
     print("\n=== Mecab-ko（獨立編譯安裝）===")

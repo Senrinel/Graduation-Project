@@ -1,29 +1,8 @@
 """
-Phase 6：讀取通道結果 (Results Reader)
-=========================================
-把 Channel 1/2/3 已寫到磁碟的 `data/output/<video_id>/<channel>/export.csv`
-與 `data/output/<video_id>/stats/<channel>_report.csv` 讀成 API 可直接
-回傳的 JSON 結構，供 `GET /api/jobs/{job_id}/results` 使用。
+把各通道的 export.csv 與 stats/<channel>_report.csv 讀成 API 回傳的 JSON。
 
-決策紀錄（2026-07-26，使用者確認）：六組通道結果
-（channel1_okt/komoran/kkma/mecab、channel2、channel3）不強制只回傳一組，
-而是「預設回傳一組（channel3），其餘透過 `?channel=` 查詢參數指定」——
-因為「最終保留哪個通道」本來就明確延後到專案尾聲才決定（見
-PHASE5_MULTI_CHANNEL_PLAN.md／PROJECT_NOTES.md），API 不該替使用者預先
-做這個決定。
-
-Phase 7 擴充（2026-07-26，使用者決策紀錄，見 PROJECT_NOTES.md 第 16 節）：
-前端需要在每個單字旁顯示「對應時間戳記的真實 OCR 影格」。既有的
-`export.csv` 只在 `備註` 欄位的自由文字裡塞了時間戳記（例如
-`"引擎=mecab｜詞性=NNG｜同形詞0‧詞義1｜字幕 15.0s-15.0s"`，見
-`scripts/run_channel1.py`/`run_channel2.py`/`run_channel3.py`），沒有
-結構化欄位。刻意選擇「保留既有 CSV 格式不變、在讀取時用正規表達式解析
-出結構化欄位」而非「改寫三個 channel runner 的匯出格式」，理由：
-  1) 已經有 10 支真實影片、6 個通道的正式資料是用舊格式產生的，改格式
-     會讓這些既有真實資料全部作廢，需要重新產生。
-  2) 三個 channel runner 的 `備註` 組字邏輯本身沒有問題，只是格式對
-     「程式讀取」不友善，屬於「API 讀取端」的責任，不是「產生端」的
-     責任，改在這裡處理更符合模組化原則。
+export.csv 的時間戳記只寫在「備註」欄（例如「…｜字幕 15.0s-15.0s」，由 src/nlp/channels.py 產生），
+這裡用正規表達式解析成 timestamp_start / timestamp_end。
 """
 
 from __future__ import annotations
@@ -119,19 +98,7 @@ def read_channel_results(
             "stats": dict | None,  # RunReport 攤平後的欄位；沒有統計檔時為 None
         }
 
-    `timestamp_start`/`timestamp_end`（Phase 7 新增）是從 `備註` 欄位解析
-    出的結構化秒數，供前端配合 `GET /api/jobs/{job_id}/frame` 顯示對應的
-    真實 OCR 影格；解析不到時皆為 `None`（理論上不會發生，因為三個 channel
-    runner 一定會寫入這段文字，見模組說明）。
-
-    「0 筆結果」的防禦性處理（2026-07-27，見 PROJECT_NOTES.md 第 17 節）：
-    某支影片若完全沒有辨識出任何文字（例如 OCR 編碼格式不支援、擷取到
-    0 張影格），`export.csv` 會是「只有標題列、0 筆資料」的合法檔案（見
-    `src/export/csv_exporter.py` 的修復），這裡回傳 `record_count=0` 屬於
-    正常、可預期的結果，不是錯誤。但為了保護「使用者在這個修復生效前就
-    已經產生的舊檔案」（那些檔案可能連標題列都沒有），這裡額外用
-    `pd.errors.EmptyDataError` 的 except 分支，把真正完全空白、pandas 讀
-    不出任何欄位的檔案也視為「0 筆結果」而不是讓 API 直接 500。
+    timestamp_start / timestamp_end 解析不到時為 None。完全空白的舊檔案視為 0 筆。
     """
     export_path = export_csv_path(data_output_root, video_id, channel)
 
@@ -158,17 +125,7 @@ def read_channel_results(
 
 
 def resolve_frame_path(data_output_root: str | Path, video_id: str, timestamp: float) -> Optional[Path]:
-    """
-    找出這支影片在 `frames/manifest.csv`（Phase 1 輸出的原始截圖清單，
-    未經過 Phase 2 前處理）裡，時間戳記最接近 `timestamp` 的那一張影格，
-    回傳其檔案路徑；找不到 manifest 或裡面沒有任何影格時回傳 `None`。
-
-    用途：`GET /api/jobs/{job_id}/frame?timestamp=...`（見 `main.py`）用
-    這個函式決定要回傳哪一張真實 OCR 影格圖片給前端顯示。刻意使用 Phase 1
-    的原始截圖（而非 Phase 2 前處理後的灰階+CLAHE 影像），因為使用者要看
-    的是「這個單字出現時畫面長什麼樣子」，原始彩色截圖比前處理後的版本
-    更容易辨識。
-    """
+    """回傳 frames/manifest.csv 中時間最接近 timestamp 的原始影格路徑（彩色原圖，比前處理後的影像好辨認）。"""
     manifest_path = Path(data_output_root) / video_id / "frames" / "manifest.csv"
     if not manifest_path.exists():
         return None
